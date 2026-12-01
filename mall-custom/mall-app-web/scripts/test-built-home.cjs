@@ -12,10 +12,11 @@ const uni = {
   request(options) {
     const url = new URL(options.url)
     assert.equal(url.origin, 'https://zhiyoumei.com.cn')
-    assert.match(url.pathname, /^\/static\/festive-home\/(hero-carousel|pick-captions|rebuy-captions|consume-captions)\.json$/)
+    assert.match(url.pathname, /^\/static\/festive-home\/(?:(hero-carousel|hero-captions|pick-captions|rebuy-captions|consume-captions)\.json|(pick|rebuy|consume)\.jpg)$/)
+    if (url.pathname.endsWith('.jpg')) assert.equal(options.method,'HEAD')
     calls.push(url)
     if (failed) return options.fail({})
-    options.success({ statusCode: 200, header: { ETag: version }, data: url.pathname.endsWith('hero-carousel.json') ? slides : [] })
+    options.success({ statusCode: 200, header: { ETag: version }, data: url.pathname.endsWith('hero-carousel.json') ? slides : [{text:version,visible:true}] })
   },
   createCanvasContext() { return {setFillStyle(value) {color=value},fillRect(x,y,w,h) {rects.push({x,y,w,h,color})},draw(_reserve,done) {done()} } },
 }
@@ -31,9 +32,16 @@ function load(file) {
  assert.equal(first.images.length,2)
  first.images.forEach(url=>assert.equal(new URL(url).origin,'https://zhiyoumei.com.cn'))
  version='v2';slides=['/static/festive-home/hero-changed.jpg'];const second=await api.load(true)
- assert.equal(calls.length,8);assert.equal(second.images.length,1);assert.match(second.images[0],/hero-changed.jpg\?v=v2$/)
- failed=true;assert.deepEqual((await api.load(true)).images,second.images)
+ assert.equal(calls.length,16);assert.equal(second.images.length,1);assert.match(second.images[0],/hero-changed.jpg\?v=v2$/)
+ assert.equal(second.captions.hero[0].text,'v2');assert.equal(second.captions.pick[0].text,'v2');assert.match(second.columns.pick,/pick.jpg\?v=v2$/)
+ failed=true;const offline=await api.load(true);assert.deepEqual(offline.images,second.images);assert.deepEqual(offline.columns,second.columns);assert.deepEqual(offline.captions,second.captions)
  failed=false;slides=[];assert.equal((await api.load(true)).images.length,0)
+ for(const slot of ['rebuy','consume']) {
+  const initial=await api.loadColumnImage(slot);version='updated-'+slot;
+  const updated=await api.loadColumnImage(slot);
+  assert.equal(new URL(updated).origin,'https://zhiyoumei.com.cn');assert.equal(new URL(updated).pathname,'/static/festive-home/'+slot+'.jpg');assert.notEqual(initial,updated);
+ }
+ const zone=fs.readFileSync(path.join(output,'components/ZonePage.js'),'utf8');assert(!zone.includes('`/static/festive-home/'));assert(zone.includes('loadColumnImage'));
  const qr=load('utils/invitationQr.js'),link='https://zhiyoumei.com.cn/#/pages/public/register?inviteCode=LOCALQRT'
  const previousEncoder=global.TextEncoder
  try {global.TextEncoder=undefined;await qr.drawInvitationQr(link,'test')} finally {global.TextEncoder=previousEncoder}

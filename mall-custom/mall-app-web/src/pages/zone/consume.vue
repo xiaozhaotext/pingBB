@@ -4,8 +4,8 @@
     <view class="consume-wrap">
       <view class="consume-head">
         <text class="zone-kicker">智游美 · 消费专区</text>
-        <text class="zone-title">旅游路线</text>
-        <text class="zone-desc">选一个主题，开启你的旅程</text>
+        <text class="zone-title">{{ pageContent.consumeRouteTitle }}</text>
+        <text class="zone-desc">{{ pageContent.consumeRouteDescription }}</text>
       </view>
       <view v-if="loading" class="state">主题加载中…</view>
       <view v-else-if="error" class="state" @click="load">加载失败，点击重试</view>
@@ -26,7 +26,8 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
+import { pageContent, refreshPageContent } from '@/utils/pageContent'
 import DesktopHeader from '@/components/DesktopHeader.vue'
 import MainNavigation from '@/components/MainNavigation.vue'
 import { getConsumeThemesAPI, type ConsumeTheme } from '@/apis/consume'
@@ -49,7 +50,11 @@ async function load() {
 function openDestinations(item: ConsumeTheme) {
   uni.navigateTo({ url: `/pages/zone/consumeRoutes?themeId=${item.id}&name=${encodeURIComponent(item.name)}` })
 }
-onShow(load)
+let contentTimer: ReturnType<typeof setInterval> | undefined
+function stopContentRefresh() { if (contentTimer) clearInterval(contentTimer); contentTimer = undefined }
+onShow(() => { void load(); void refreshPageContent(); stopContentRefresh(); contentTimer = setInterval(() => { void refreshPageContent() }, 15000) })
+onHide(stopContentRefresh)
+onUnload(stopContentRefresh)
 </script>
 <style scoped>
 .consume-page{min-height:100vh;background:#fff8f2;color:#3d2921}

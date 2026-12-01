@@ -77,6 +77,55 @@ class OmsPortalOrderServiceImplSecurityTests {
         verify(portalOrderDao, never()).markCanceledIfPending(10L);
     }
 
+    private OmsOrder pendingCancellation(int quantity) {
+        OmsOrder order = new OmsOrder();
+        order.setId(10L); order.setMemberId(1L); order.setStatus(0); order.setDeleteStatus(0);
+        var item = new com.macro.mall.model.OmsOrderItem();
+        item.setOrderId(10L); item.setProductSkuId(20L); item.setProductQuantity(quantity);
+        when(orderMapper.selectByExample(any())).thenReturn(List.of(order));
+        when(orderItemMapper.selectByExample(any())).thenReturn(List.of(item));
+        when(portalOrderDao.markCanceledIfPending(10L)).thenReturn(1);
+        return order;
+    }
+
+    @Test
+    void memberCanCancelWhenHistoricalReservationIsAlreadyZeroWithoutAddingStock() {
+        OmsOrder order = pendingCancellation(1);
+        UmsMember member = new UmsMember(); member.setId(1L);
+        OmsOrder closed = new OmsOrder(); closed.setStatus(4);
+        when(memberService.getCurrentMember()).thenReturn(member);
+        when(orderMapper.selectByPrimaryKey(10L)).thenReturn(order, closed);
+        when(jdbcTemplate.queryForList("SELECT lock_stock FROM pms_sku_stock WHERE id=? FOR UPDATE", 20L))
+                .thenReturn(List.of(Map.of("lock_stock", 0)));
+        service.cancelUserOrder(10L);
+        verify(portalOrderDao).releaseReservedSku(20L, 1);
+        verify(jdbcTemplate, never()).update(any(String.class), any(), any());
+        verify(portalOrderDao, never()).consumeReservedSku(any(), any());
+    }
+
+    @Test
+    void normalCancellationReleasesReservationWithoutFallback() {
+        pendingCancellation(1);
+        when(portalOrderDao.releaseReservedSku(20L, 1)).thenReturn(1);
+        service.cancelOrder(10L);
+        verify(jdbcTemplate, never()).queryForList("SELECT lock_stock FROM pms_sku_stock WHERE id=? FOR UPDATE", 20L);
+    }
+
+    @Test
+    void partiallyMissingReservationStillFailsInsteadOfStealingAnotherOrdersStock() {
+        pendingCancellation(3);
+        when(jdbcTemplate.queryForList("SELECT lock_stock FROM pms_sku_stock WHERE id=? FOR UPDATE", 20L))
+                .thenReturn(List.of(Map.of("lock_stock", 2)));
+        ApiException error = assertThrows(ApiException.class, () -> service.cancelOrder(10L));
+        assertEquals("库存预占异常，取消操作已回滚", error.getMessage());
+    }
+
+    @Test
+    void missingSkuStillRejectsCancellation() {
+        pendingCancellation(1);
+        assertThrows(ApiException.class, () -> service.cancelOrder(10L));
+    }
+
     @Test
     void repeatedPaymentDoesNotConsumeStockAgain() {
         OmsOrder order = new OmsOrder();

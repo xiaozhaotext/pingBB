@@ -17,16 +17,17 @@
         <img class="column-photo" :src="heroImages[0]" alt="首页主宣传图" @error="restoreHero" />
         <!-- #endif -->
         <!-- #ifdef MP-WEIXIN -->
-        <image class="column-photo native-hero" :src="heroImages[0]" mode="widthFix" @error="restoreHero" />
+        <image class="column-photo native-hero" :src="heroImages[0]" mode="aspectFill" @error="restoreHero" />
         <!-- #endif -->
         <swiper v-if="heroImages.length > 1" class="hero-carousel" circular autoplay :interval="4000"
           :duration="500" :current="heroCurrent" @change="heroCurrent = $event.detail.current">
           <swiper-item v-for="url in heroImages" :key="url">
-            <image class="hero-slide" :src="url" mode="aspectFit" />
+            <image class="hero-slide" :src="url" :mode="miniHome ? 'aspectFill' : 'aspectFit'" />
           </swiper-item>
         </swiper>
-        <text class="travel-hero-title">山水有约，好物相伴</text>
-        <text class="travel-hero-sub">品质好物 · 悦享生活</text>
+        <!-- #ifdef H5 --><text class="travel-hero-title">山水有约，好物相伴</text>
+        <text class="travel-hero-sub">品质好物 · 悦享生活</text><!-- #endif -->
+        <!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.hero" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif -->
       </view>
       <view v-if="heroImages.length" class="hero-pagination">
         <text v-for="(url, index) in heroImages" :key="url"
@@ -35,25 +36,20 @@
       <view class="home-announcement" @click="openAnnouncement"><text class="announcement-label">公告</text><text class="announcement-copy">{{ announcement }}</text><text v-if="announcementId">查看 ›</text></view>
       <view class="home-quick-links"><view @click="goPage('/pages/category/category')"><text>商品分类</text><text class="caption-small">按品类找好物 →</text></view><view @click="goPage('/pages/cart/cart')"><text>购物车</text><text class="caption-small">查看已选商品 →</text></view></view>
       <view class="home-zones">
-        <view class="home-zone brand-zone" :style="miniHome ? 'height:' + miniLayout.pickHeight + 'px' : ''" @click="goTab('/pages/zone/pick')"><!-- #ifdef H5 --><img class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/pick.jpg" alt="自选区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/pick.jpg" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="zone-eyebrow">精选品牌 · 品质之选</text><text class="home-zone-title">自选区</text><text class="home-zone-caption">自选好物，发现心仪之选</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.pick" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
-        <view class="home-zone rebuy-zone" :style="miniHome ? 'height:' + miniLayout.rowHeight + 'px' : ''" @click="goTab('/pages/zone/rebuy')"><!-- #ifdef H5 --><img class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/rebuy.jpg" alt="复购区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/rebuy.jpg" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="home-zone-title">复购区</text><text class="home-zone-caption">品质好物 · 再次心选</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.rebuy" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
-        <view class="home-zone consume-zone" :style="miniHome ? 'height:' + miniLayout.rowHeight + 'px' : ''" @click="goTab('/pages/zone/consume')"><!-- #ifdef H5 --><img class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/consume.jpg" alt="消费区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" src="https://zhiyoumei.com.cn/static/festive-home/consume.jpg" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="home-zone-title">消费区</text><text class="home-zone-caption">余额或微信支付 · 挑选好物</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.consume" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
+        <view class="home-zone brand-zone" :style="miniHome ? 'height:' + miniLayout.pickHeight + 'px' : ''" @click="goTab('/pages/zone/pick')"><!-- #ifdef H5 --><img class="column-photo" :src="columnImages.pick" alt="自选区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" :src="columnImages.pick" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="zone-eyebrow">精选品牌 · 品质之选</text><text class="home-zone-title">自选区</text><text class="home-zone-caption">自选好物，发现心仪之选</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.pick" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
+        <view class="home-zone rebuy-zone" :style="miniHome ? 'height:' + miniLayout.rowHeight + 'px' : ''" @click="goTab('/pages/zone/rebuy')"><!-- #ifdef H5 --><img class="column-photo" :src="columnImages.rebuy" alt="复购区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" :src="columnImages.rebuy" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="home-zone-title">复购区</text><text class="home-zone-caption">品质好物 · 再次心选</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.rebuy" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
+        <view class="home-zone consume-zone" :style="miniHome ? 'height:' + miniLayout.rowHeight + 'px' : ''" @click="goTab('/pages/zone/consume')"><!-- #ifdef H5 --><img class="column-photo" :src="columnImages.consume" alt="消费区" /><!-- #endif --><!-- #ifdef MP-WEIXIN --><image class="column-photo" :src="columnImages.consume" mode="aspectFill" /><!-- #endif --><!-- #ifdef H5 --><text class="home-zone-title">消费区</text><text class="home-zone-caption">余额或微信支付 · 挑选好物</text><text class="zone-arrow">→</text><!-- #endif --><!-- #ifdef MP-WEIXIN --><text v-for="(caption,index) in miniCaptions.consume" :key="index" class="native-column-caption" :style="caption.style">{{caption.text}}</text><!-- #endif --></view>
       </view>
-      <view class="home-product-heading"><view><text>自选区旅游活动</text><text class="caption-small">精选好物</text></view><text @click="goTab('/pages/zone/pick')">更多 →</text></view>
+      <view class="home-product-heading"><view><text>{{ pageContent.pickHeading }}</text><text class="caption-small">精选好物</text></view><text @click="goTab('/pages/zone/pick')">更多 →</text></view>
       <view class="home-zone-status" v-if="pickLoading">正在加载旅游活动…</view>
       <view class="home-zone-status" v-else-if="pickError">商品加载失败<text @click="loadPick">，点击重试</text></view>
       <view class="home-zone-status" v-else-if="!pickProducts.length">暂无已发布的旅游活动。</view>
-      <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in pickProducts" :key="item.id" @click="openPickProduct(item)"><image :src="productImageUrl(item.imageUrl)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.title}}</text><text class="home-product-sub">查看活动规则与旅游正品</text><view><text class="rebuy-label">自选区活动</text></view></view></view></view>
+      <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in pickProducts" :key="item.id" @click="openPickProduct(item)"><image :src="productImageUrl(item.imageUrl)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.title}}</text><text class="home-product-sub">{{ pageContent.pickItemSub }}</text><view><text class="rebuy-label">自选区活动</text></view></view></view></view>
       <view class="home-product-heading"><view><text>复购区推荐商品</text><text class="caption-small">精选好物</text></view><text @click="goTab('/pages/zone/rebuy')">更多 →</text></view>
       <view class="home-zone-status" v-if="rebuyLoading">正在加载复购区商品…</view>
       <view class="home-zone-status" v-else-if="rebuyError">商品加载失败<text @click="loadRebuy">，点击重试</text></view>
       <view class="home-zone-status" v-else-if="!rebuyProducts.length">复购区暂无已上架商品，请在后台专区管理中配置。</view>
       <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in rebuyProducts" :key="item.id" @click="openRebuyProduct(item)"><image :src="productImageUrl(item.pic)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.name}}</text><text class="home-product-sub">{{item.subTitle}}</text><view><text class="home-product-price">¥{{item.price}}</text><text class="rebuy-label">复购区</text><text class="home-add-cart" @click.stop="addCart(item, 'REBUY')">加入购物车</text></view></view></view></view>
-      <view class="home-product-heading"><view><text>消费区推荐商品</text><text class="caption-small">智豆优先 · 挑选好物</text></view><text @click="goTab('/pages/zone/consume')">更多 →</text></view>
-      <view class="home-zone-status" v-if="consumeLoading">正在加载消费区商品…</view>
-      <view class="home-zone-status" v-else-if="consumeError">商品加载失败<text @click="loadConsume">，点击重试</text></view>
-      <view class="home-zone-status" v-else-if="!consumeProducts.length">消费区暂无已上架商品，请在后台专区管理中配置。</view>
-      <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in consumeProducts" :key="item.id" @click="openConsumeProduct(item)"><image :src="productImageUrl(item.pic)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.name}}</text><text class="home-product-sub">{{item.subTitle}}</text><view><text class="home-product-price">¥{{item.price}}</text><text class="rebuy-label">消费区</text><text class="home-add-cart" @click.stop="addCart(item, 'CONSUME')">加入购物车</text></view></view></view></view>
     </view>
   </view>
   <MainNavigation active="home" />
@@ -61,6 +57,7 @@
 
 <script setup lang="ts">
 import MainNavigation from '@/components/MainNavigation.vue'
+import { pageContent, refreshPageContent } from '@/utils/pageContent'
 import * as miniPresentation from '@/utils/miniHomePresentation.js'
 let miniHome=false
 // #ifdef MP-WEIXIN
@@ -68,6 +65,7 @@ miniHome=true
 // #endif
 const miniCaptions=ref<Record<string, {text:string;style:string}[]>>(miniPresentation.fallbackCaptions() as Record<string, {text:string;style:string}[]>)
 const miniLayout=ref({pickHeight:160,rowHeight:90})
+const columnImages=ref(miniPresentation.defaultColumnImages())
 import { productImageUrl } from '@/utils/productImage'
 const goTab = (url: string) => url.startsWith('/pages/zone/') ? uni.navigateTo({ url }) : uni.switchTab({ url })
 const goPage = (url: string) => url === '/pages/cart/cart' ? uni.switchTab({ url }) : uni.navigateTo({ url })
@@ -117,10 +115,6 @@ const rebuyProducts=ref<ZoneProduct[]>([])
 const rebuyLoading=ref(false),rebuyError=ref(false)
 const loadRebuy=async()=>{rebuyLoading.value=true;rebuyError.value=false;try{rebuyProducts.value=((await getZoneProductsAPI('REBUY')).data||[]).slice(0,4)}catch{rebuyProducts.value=[];rebuyError.value=true}finally{rebuyLoading.value=false}}
 const openRebuyProduct=(item:ZoneProduct)=>uni.navigateTo({url:`/pages/product/product?id=${item.id}&zone=REBUY`})
-const consumeProducts=ref<ZoneProduct[]>([])
-const consumeLoading=ref(false),consumeError=ref(false)
-const loadConsume=async()=>{consumeLoading.value=true;consumeError.value=false;try{consumeProducts.value=((await getZoneProductsAPI('CONSUME')).data||[]).slice(0,4)}catch{consumeProducts.value=[];consumeError.value=true}finally{consumeLoading.value=false}}
-const openConsumeProduct=(item:ZoneProduct)=>uni.navigateTo({url:`/pages/product/product?id=${item.id}&zone=CONSUME`})
 const addCart=(item:ZoneProduct,zone:ZoneCode)=>{void addFirstAvailableSkuToCart(item.id,zone)}
 // 后台 Banner（/home/content → advertiseList）：后台启用/停用后应用端即时生效
 const normalizeBannerPic=(pic:string)=>pic.replace(/^https?:\/\/macro-oss\.oss-cn-shenzhen\.aliyuncs\.com\//i,'/oss/')
@@ -181,7 +175,7 @@ const cutDownTime = computed(() => {
 
 // ===== 数据加载 =====
 // 加载首页数据
-const loadData = async () => { void loadBanner(); await Promise.all([loadPick(),loadRebuy(),loadConsume()]); uni.stopPullDownRefresh() }
+const loadData = async () => { void loadBanner(); await Promise.all([loadPick(),loadRebuy()]); uni.stopPullDownRefresh() }
 
 // ===== 生命周期 =====
 // 页面加载时执行
@@ -200,7 +194,8 @@ function restoreHero() {
 async function refreshHomePresentation() {
   // #ifdef MP-WEIXIN
   miniLayout.value=miniPresentation.layout()
-  await miniPresentation.load(true).then((data:{captions:Record<string,{text:string;style:string}[]>;images:string[]})=>{
+  await miniPresentation.load(true).then((data:{captions:Record<string,{text:string;style:string}[]>;images:string[];columns:Record<string,string>})=>{
+    columnImages.value=data.columns
     miniCaptions.value=data.captions
     if(heroImages.value.join()!==data.images.join()){heroCurrent.value=0;heroImages.value=data.images}
   })
@@ -227,7 +222,7 @@ async function refreshPresentation() {
   if (document.hidden) return
   // #endif
   presentationLoading = true
-  try { await Promise.all([refreshHomePresentation(), loadBanner()]) }
+  try { await Promise.all([refreshHomePresentation(), loadBanner(), refreshPageContent()]) }
   finally { presentationLoading = false }
 }
 function stopPresentationRefresh() { if (presentationTimer) clearInterval(presentationTimer); presentationTimer = undefined }
@@ -1021,6 +1016,9 @@ page {
 
 <style scoped>
 /* #ifdef MP-WEIXIN */
+.travel-hero,.home-banner{width:calc(100% + 16px);margin-left:-8px;margin-right:-8px;border-radius:18px}
+.travel-hero,.home-banner .banner-swiper{height:460rpx;min-height:220px!important;max-height:420px}
+.travel-hero .native-hero,.home-banner .banner-image{width:100%;height:100%}
 .home-zones{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px}.home-zone.brand-zone{width:100%}.home-zone.rebuy-zone,.home-zone.consume-zone{width:calc(50% - 5px)}.home-zone{display:block;flex:none;box-sizing:border-box;aspect-ratio:auto!important}.home-zones .column-photo{display:block;width:100%;height:100%}.native-hero{display:block;width:100%;height:auto}.travel-hero>text.native-column-caption,.home-zone>text.native-column-caption{display:block!important;position:absolute;z-index:3;line-height:1.2;pointer-events:none;margin:0}.hero-carousel{height:100%}
 /* #endif */
 </style>

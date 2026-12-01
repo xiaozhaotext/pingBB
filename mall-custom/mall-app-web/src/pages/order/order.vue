@@ -66,8 +66,8 @@
             <view v-if="Number(item.balanceAmount || 0) > 0" class="price-box">其中余额支付 ￥{{ formatOrderMoney(item.balanceAmount) }}</view>
             <view v-if="Number(item.integrationAmount || 0) > 0" class="price-box">积分抵扣 ￥{{ formatOrderMoney(item.integrationAmount) }}</view>
             <view v-if="item.status === 0" class="action-box b-t">
-              <button class="action-btn" @click="handleCancelOrder(item.id)">取消订单</button>
-              <button class="action-btn recom" @click="handlePayOrder(item.id)">立即付款</button>
+              <button class="action-btn" :loading="cancellingOrderId === item.id" :disabled="cancellingOrderId !== null" @click="handleCancelOrder(item.id)">取消订单</button>
+              <button class="action-btn recom" :disabled="cancellingOrderId !== null" @click="handlePayOrder(item.id)">立即付款</button>
             </view>
             <view v-if="item.status === 2" class="action-box b-t">
               <button class="action-btn" @click="showOrderLogistics(item)">查看物流</button>
@@ -321,23 +321,24 @@ const handleDeleteOrder = (orderId: number) => {
 }
 
 // 取消订单
+const cancellingOrderId = ref<number | null>(null)
 const handleCancelOrder = (orderId: number) => {
+  if (cancellingOrderId.value !== null) return
+  cancellingOrderId.value = orderId
   uni.showModal({
     title: '提示',
     content: '是否要取消该订单？',
     success: async (res) => {
       if (res.confirm) {
-        uni.showLoading({ title: '请稍后' })
         try {
           await cancelUserOrderAPI(orderId)
-          uni.hideLoading()
           loadData()
         } catch (e) {
-          uni.hideLoading()
           console.error('取消订单失败', e)
-        }
-      }
+        } finally { cancellingOrderId.value = null }
+      } else { cancellingOrderId.value = null }
     },
+    fail: () => { cancellingOrderId.value = null },
   })
 }
 

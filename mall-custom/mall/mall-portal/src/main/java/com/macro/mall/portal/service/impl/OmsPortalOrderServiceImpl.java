@@ -545,7 +545,19 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             if (!CollectionUtils.isEmpty(orderItemList)) {
                 for (OmsOrderItem item : orderItemList) {
                     if (portalOrderDao.releaseReservedSku(item.getProductSkuId(), item.getProductQuantity()) != 1) {
-                        Asserts.fail("库存预占异常，取消操作已回滚");
+                        // 历史订单的库存锁可能已被清零。此时关闭订单无需再扣锁，
+                        // 也不能增加实际库存；缺失 SKU 或部分残留锁仍按异常回滚。
+                        List<Map<String, Object>> stocks = jdbcTemplate.queryForList(
+                                "SELECT lock_stock FROM pms_sku_stock WHERE id=? FOR UPDATE", item.getProductSkuId());
+                        Object locked = stocks.size() == 1 ? stocks.get(0).get("lock_stock") : null;
+                        if (item.getProductQuantity() == null || item.getProductQuantity() <= 0
+                                || stocks.size() != 1 || (locked != null && (!(locked instanceof Number)
+                                || ((Number) locked).longValue() != 0))) {
+                            Asserts.fail("库存预占异常，取消操作已回滚");
+                        }
+                        org.slf4j.LoggerFactory.getLogger(OmsPortalOrderServiceImpl.class).warn(
+                                "Cancel pending order with already-cleared reservation: orderId={}, skuId={}",
+                                orderId, item.getProductSkuId());
                     }
                 }
             }
