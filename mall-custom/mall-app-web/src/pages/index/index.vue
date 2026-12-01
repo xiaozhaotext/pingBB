@@ -49,11 +49,6 @@
       <view class="home-zone-status" v-else-if="rebuyError">商品加载失败<text @click="loadRebuy">，点击重试</text></view>
       <view class="home-zone-status" v-else-if="!rebuyProducts.length">复购区暂无已上架商品，请在后台专区管理中配置。</view>
       <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in rebuyProducts" :key="item.id" @click="openRebuyProduct(item)"><image :src="productImageUrl(item.pic)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.name}}</text><text class="home-product-sub">{{item.subTitle}}</text><view><text class="home-product-price">¥{{item.price}}</text><text class="rebuy-label">复购区</text><text class="home-add-cart" @click.stop="addCart(item, 'REBUY')">加入购物车</text></view></view></view></view>
-      <view class="home-product-heading"><view><text>消费区推荐商品</text><text class="caption-small">智豆优先 · 挑选好物</text></view><text @click="goTab('/pages/zone/consume')">更多 →</text></view>
-      <view class="home-zone-status" v-if="consumeLoading">正在加载消费区商品…</view>
-      <view class="home-zone-status" v-else-if="consumeError">商品加载失败<text @click="loadConsume">，点击重试</text></view>
-      <view class="home-zone-status" v-else-if="!consumeProducts.length">消费区暂无已上架商品，请在后台专区管理中配置。</view>
-      <view v-else class="home-rebuy-grid"><view class="home-rebuy-product" v-for="item in consumeProducts" :key="item.id" @click="openConsumeProduct(item)"><image :src="productImageUrl(item.pic)" mode="aspectFill"/><view class="home-product-copy"><text class="home-product-name">{{item.name}}</text><text class="home-product-sub">{{item.subTitle}}</text><view><text class="home-product-price">¥{{item.price}}</text><text class="rebuy-label">消费区</text><text class="home-add-cart" @click.stop="addCart(item, 'CONSUME')">加入购物车</text></view></view></view></view>
     </view>
   </view>
   <MainNavigation active="home" />
@@ -117,10 +112,6 @@ const rebuyProducts=ref<ZoneProduct[]>([])
 const rebuyLoading=ref(false),rebuyError=ref(false)
 const loadRebuy=async()=>{rebuyLoading.value=true;rebuyError.value=false;try{rebuyProducts.value=((await getZoneProductsAPI('REBUY')).data||[]).slice(0,4)}catch{rebuyProducts.value=[];rebuyError.value=true}finally{rebuyLoading.value=false}}
 const openRebuyProduct=(item:ZoneProduct)=>uni.navigateTo({url:`/pages/product/product?id=${item.id}&zone=REBUY`})
-const consumeProducts=ref<ZoneProduct[]>([])
-const consumeLoading=ref(false),consumeError=ref(false)
-const loadConsume=async()=>{consumeLoading.value=true;consumeError.value=false;try{consumeProducts.value=((await getZoneProductsAPI('CONSUME')).data||[]).slice(0,4)}catch{consumeProducts.value=[];consumeError.value=true}finally{consumeLoading.value=false}}
-const openConsumeProduct=(item:ZoneProduct)=>uni.navigateTo({url:`/pages/product/product?id=${item.id}&zone=CONSUME`})
 const addCart=(item:ZoneProduct,zone:ZoneCode)=>{void addFirstAvailableSkuToCart(item.id,zone)}
 // 后台 Banner（/home/content → advertiseList）：后台启用/停用后应用端即时生效
 const normalizeBannerPic=(pic:string)=>pic.replace(/^https?:\/\/macro-oss\.oss-cn-shenzhen\.aliyuncs\.com\//i,'/oss/')
@@ -181,7 +172,7 @@ const cutDownTime = computed(() => {
 
 // ===== 数据加载 =====
 // 加载首页数据
-const loadData = async () => { void loadBanner(); await Promise.all([loadPick(),loadRebuy(),loadConsume()]); uni.stopPullDownRefresh() }
+const loadData = async () => { void loadBanner(); await Promise.all([loadPick(),loadRebuy()]); uni.stopPullDownRefresh() }
 
 // ===== 生命周期 =====
 // 页面加载时执行
