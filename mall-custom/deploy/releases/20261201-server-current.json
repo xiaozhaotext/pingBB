@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "basis": "Verified active production releases; server behavior takes precedence.",
+  "components": {
+    "storefront": "/opt/mall-demo/releases/order-cancel-20261201-v2/storefront",
+    "admin": "/opt/mall-demo/releases/unified-content-20261201/admin",
+    "portal": {
+      "path": "/opt/mall-demo/releases/order-cancel-20261201-v2/backend/portal.jar",
+      "sha256": "a9c65a31344eac76ee9778503cf61024baa09ec4c9bdfd31a8cbfa448b501554"
+    },
+    "adminBackend": {
+      "path": "/opt/mall-demo/releases/banner-cover-20261130/admin-crop.jar",
+      "sha256": "392a5a0809a5991b5e7a9ecb973dc3f2dbf9182f634fe9296e6224d89570a7f5"
+    }
+  },
+  "miniProgram": {
+    "file": "zhiyoumei-wechat-orderfix-20261201.zip",
+    "sha256": "b1d2908b09e78a930b4a9367841ea29532e63f4bf1ced3d184a9ec6c36ef3db3",
+    "pages": 55,
+    "javascriptFiles": 108
+  },
+  "recoveredServerSources": [
+    {
+      "path": "mall-custom/mall/mall-admin/src/main/java/com/macro/mall/controller/BannerViewportController.java",
+      "serverSnapshotSource": "sources/server-builds/banner-cover-20261130/build/BannerViewportController.java",
+      "sha256": "b3266e0d1cf8422c80d0b69f94799a74e52faaf5168d78eee861691bd9600904"
+    },
+    {
+      "path": "mall-custom/mall/mall-admin/src/main/java/com/macro/mall/controller/MiniPageTextController.java",
+      "serverSnapshotSource": "sources/server-builds/mini-page-text-20261130/src/MiniPageTextController.java",
+      "sha256": "da42f2ad4f2fe0c7f2d904373f6b918b37d23588b6c5f5a77ce371c78bf92397"
+    },
+    {
+      "path": "mall-custom/mall-admin-web/public/banner-editor.js",
+      "serverSnapshotSource": "runtime/admin/banner-editor.js",
+      "sha256": "db061377412e453b97945efcb62e87210f8bee735358372772210eef60b7868d"
+    },
+    {
+      "path": "mall-custom/mall-app-web/src/static/banner-viewport.js",
+      "serverSnapshotSource": "runtime/storefront/static/banner-viewport.js",
+      "sha256": "39cd22be36e62ffd90b3dd56278c8395106d4559cff51ca8dd198ab4938457ae"
+    },
+    {
+      "path": "mall-custom/mall-app-web/src/static/banner-cover-20261130.css",
+      "serverSnapshotSource": "runtime/storefront/static/banner-cover-20261130.css",
+      "sha256": "7d6308ab301469119f3c66a2980eda2adf49c933b6fd7976b19947cb0a76f084"
+    }
+  ],
+  "validation": {
+    "portalSecurityTests": 12,
+    "portalFailures": 0,
+    "h5MockCancellationRequests": 4,
+    "productionDatabaseManuallyModified": false,
+    "physicalDeviceTested": false
+  }
+}

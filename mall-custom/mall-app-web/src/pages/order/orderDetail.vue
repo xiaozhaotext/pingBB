@@ -110,8 +110,8 @@
     <!-- 底部 -->
     <view class="footer" v-if="order.status === 0 || order.status === 2 || order.status === 3">
       <view class="action-box b-t" v-if="order.status === 0">
-        <button class="action-btn" @click="handleCancelOrder(order.id)">取消订单</button>
-        <button class="action-btn recom" @click="handlePayOrder(order.id)">立即付款</button>
+        <button class="action-btn" :loading="cancellingOrderId === order.id" :disabled="cancellingOrderId !== null" @click="handleCancelOrder(order.id)">取消订单</button>
+        <button class="action-btn recom" :disabled="cancellingOrderId !== null" @click="handlePayOrder(order.id)">立即付款</button>
       </view>
       <view class="action-box b-t" v-if="order.status === 2">
         <button class="action-btn" @click="showOrderLogistics(order)">查看物流</button>
@@ -171,23 +171,24 @@ onLoad((options) => {
 // ===== 事件处理方法 =====
 
 // 取消订单
+const cancellingOrderId = ref<number | null>(null)
 const handleCancelOrder = (id: number) => {
+  if (cancellingOrderId.value !== null) return
+  cancellingOrderId.value = id
   uni.showModal({
     title: '提示',
     content: '是否要取消该订单？',
     success: async (res) => {
       if (res.confirm) {
-        uni.showLoading({ title: '请稍后' })
         try {
           await cancelUserOrderAPI(id)
-          uni.hideLoading()
           loadData()
         } catch (e) {
-          uni.hideLoading()
           console.error('取消订单失败', e)
-        }
-      }
+        } finally { cancellingOrderId.value = null }
+      } else { cancellingOrderId.value = null }
     },
+    fail: () => { cancellingOrderId.value = null },
   })
 }
 

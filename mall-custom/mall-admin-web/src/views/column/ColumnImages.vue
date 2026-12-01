@@ -12,6 +12,21 @@ const slots = [
 ]
 const urls = ref<Record<string, string>>({})
 const busy = ref('')
+const pageText = ref({ pickHeading: '自选区旅游活动', pickItemSub: '查看活动规则与旅游正品', consumeRouteTitle: '旅游路线', consumeRouteDescription: '选一个主题，开启你的旅程' })
+const textFields = { pickHeading: '首页活动标题', pickItemSub: '活动卡片说明', consumeRouteTitle: '消费区路线页标题', consumeRouteDescription: '消费区路线页说明' }
+const textSaving = ref(false)
+async function loadPageText() {
+  try { pageText.value = { ...pageText.value, ...(await http.get('/p0/mini-page-text')).data } }
+  catch { ElMessage.error('读取页面文字失败，请刷新后重试') }
+}
+async function savePageText() {
+  const next = Object.fromEntries(Object.entries(pageText.value).map(([key, value]) => [key, value.trim()])) as typeof pageText.value
+  if (Object.values(next).some(value => !value || [...value].length > 80 || /[\x00-\x1f]/.test(value))) { ElMessage.warning('每处文字请输入1至80字'); return }
+  textSaving.value = true
+  try { await http.put('/p0/mini-page-text', next); pageText.value = next; ElMessage.success('已发布，H5 和小程序共用，重新进入页面或等待15秒可见更新') }
+  catch (error: any) { ElMessage.error(error?.message || '保存失败') }
+  finally { textSaving.value = false }
+}
 type Caption = { text: string; visible: boolean; bold: boolean; color: string; size: number; x: number; y: number; font?: string; spacing?: number; effect?: string }
 const fonts: Record<string,string> = { song:'"Songti SC","Noto Serif SC",serif', hei:'"PingFang SC","Microsoft YaHei",sans-serif', kai:'"STKaiti","KaiTi",serif', classic:'Georgia,"Songti SC",serif' }
 const effects: Record<string,string> = { shadow:'0 2px 8px #172d3b99', glow:'0 0 8px #fff, 0 2px 14px #fff9', outline:'1px 1px 0 #24372f,-1px -1px 0 #24372f,1px -1px 0 #24372f,-1px 1px 0 #24372f', none:'none' }
@@ -133,11 +148,12 @@ async function choose(key: string, event: Event) {
   }
   finally { busy.value = '' }
 }
-onMounted(() => { void refresh() })
+onMounted(() => { void refresh(); void loadPageText() })
 </script>
 
 <template>
   <div class="column-images"><h2>栏目图片</h2><p>上传后替换正式站对应的宣传图，页面会按图片原始比例完整展示。支持常见图片格式，系统会转换为 JPG；不超过 100MB、3000 万像素。</p>
+    <section style="max-width:650px;margin-bottom:20px"><h3>页面文字（H5、小程序共用）</h3><p>保存后两端读取同一份配置，无需分别维护。</p><label v-for="(label,key) in textFields" :key="key" style="display:block;margin:10px 0">{{ label }}<el-input v-model="pageText[key]" maxlength="80" show-word-limit /></label><el-button type="primary" :loading="textSaving" @click="savePageText">发布页面文字</el-button></section>
     <div class="grid"><section v-for="slot in slots" :key="slot.key"><h3>{{ slot.label }}</h3><p>{{ slot.hint }}</p><template v-if="slot.key === 'hero'">
       <template v-if="heroPhotos.length">
         <img :src="heroPhotos[heroPreviewIndex]" :alt="`宣传图 ${heroPreviewIndex + 1}`" style="height:clamp(120px,14vw,220px);object-fit:contain" />

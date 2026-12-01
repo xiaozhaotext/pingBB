@@ -20,7 +20,7 @@ const route = useRoute()
 // 所有路由
 // 仅恢复线上侧栏分组展示，已注册路由、权限和子路由保持原样。
 const routes = computed(() => {
-  const hiddenSidebarNames = new Set(['systemDatabaseManagement', 'p0Database'])
+  const hiddenSidebarNames = new Set(['systemDatabaseManagement', 'p0Database', 'miniPageTextMgr', 'miniPageText'])
   const hideDatabaseMenu = (item: RouteRecordExt): RouteRecordExt => ({
     ...item,
     children: item.children?.filter(child => !hiddenSidebarNames.has(String(child.name))).map(hideDatabaseMenu)
