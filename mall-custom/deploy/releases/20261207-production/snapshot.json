@@ -1,0 +1,43 @@
+{
+  "capturedDate": "2026-12-07",
+  "sourceBaseline": "b274292e4d0cb0e6783cbbb281926d5e8685a681",
+  "authority": "Verified deployed runtime; rebuilding source is not guaranteed byte-identical",
+  "archiveSha256": "55a0219712c454297962f7b856334011655d1bb76cc807c3b9886f0d8458a767",
+  "parts": [
+    {
+      "name": "runtime.part000",
+      "bytes": 41943040,
+      "sha256": "bc015bc6d385f80843c472b1f1a04ba3fec45ba84e223b0982640ed5d69729bc"
+    },
+    {
+      "name": "runtime.part001",
+      "bytes": 41943040,
+      "sha256": "7cf13708bb2c52a02f48bad5c2c14e92ee1066bb8549dc852c1a9c119a92e058"
+    },
+    {
+      "name": "runtime.part002",
+      "bytes": 41943040,
+      "sha256": "e4ba08b261d19356edede682ca985b676dcee7b2a7c54c7dbd2c9c62d9509d2b"
+    },
+    {
+      "name": "runtime.part003",
+      "bytes": 41943040,
+      "sha256": "fc59b493f124c63a6c7198fb2151ecffa3054f03b4f55be62d9d2a237d1412eb"
+    },
+    {
+      "name": "runtime.part004",
+      "bytes": 41943040,
+      "sha256": "6a0fc393705a363f667ea6b7a32d27d1138e1a7734f71a61558c4e68177b1d9c"
+    },
+    {
+      "name": "runtime.part005",
+      "bytes": 41943040,
+      "sha256": "4cdbe8c0ed6ee3e24d68205a1a5e99f3792b7fd410a011d0b954ba9d4d028386"
+    },
+    {
+      "name": "runtime.part006",
+      "bytes": 3163485,
+      "sha256": "ea3ab2372efd1a8c314d943d81b23d64d45d60e8f30e0c0ca826220731ebccb2"
+    }
+  ]
+}
